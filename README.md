@@ -9,7 +9,7 @@ the links of the Greek homepages to reach Greek sites on `.com`, `.eu` and so on
 
 ## Result
 
-Crawl of 5-6 December 2026: 353,884 domains tested.
+Crawl in the night of 5 to 6 December 2026 (22:17 to 02:16 UTC): 353,884 domains tested.
 
 | Seed | N | n | k | k / n | P | Score |
 |---|---|---|---|---|---|---|
@@ -18,10 +18,15 @@ Crawl of 5-6 December 2026: 353,884 domains tested.
 The list is `census_out/greek_domains.txt`, the sample with its homepage texts is in
 `census_out/sample_*`, and `greek_census.ipynb` shows every number above.
 
+k / n is the share of our list that passed the second check. It does not say how much of the
+Greek web the list covers: the candidates are the names that Common Crawl knows, plus the
+domains their homepages link to, and that is not every Greek site.
+
 | File | What it is |
 |---|---|
 | `census_crawler.py` | The crawler: candidates, polite fetching, the Greek check, snowball, final list. |
 | `greek_census.ipynb` | Runs the crawl, draws the sample (with seed), shows **N, n, k, P, Score**, saves the sample and makes the figures. |
+| `report/` | `report_numbers.py` recomputes the numbers of the report from `census_out/`, `report_figures.py` redraws its four figures (`figure1.png` … `figure4.png`). |
 | `tests/` | Unit tests and an offline end-to-end test on a fake web (no internet needed). |
 | `requirements.txt` | `pip install -r requirements.txt` |
 
@@ -81,6 +86,40 @@ Without the notebook:
 Other lists of domain names can be added as candidates (`EXTRA_LISTS` in the notebook,
 `--extra` on the command line). They go through the same test, so the final list follows one
 set of rules.
+
+## Checking our numbers
+
+Everything needed is in this repository; nothing has to be crawled again.
+
+    git clone https://github.com/katerinaarmata-art/greek-web-census
+    cd greek-web-census
+    pip install -r requirements.txt
+    python report/report_numbers.py      # N, n, k, P, Score and the other numbers of the report
+    python report/report_figures.py      # the four figures of the report -> report/figure1.png ... figure4.png
+
+Both scripts only read the files in `census_out/` (a few seconds, no internet).
+
+To repeat the sampling and the second visit, open `greek_census.ipynb`. It needs
+`census_crawler.py` in the same folder, as it is here. Set `RUN_CRAWL = False` in the first
+cell and *Run all*: Part 1 is skipped, Part 2 draws the same 1,000 domains (seed 2026) from
+`census_out/greek_domains.txt` and visits them again. This needs an internet connection and
+takes a few minutes. k will not be exactly 990 then, because sites go down, come back and
+change. With `RUN_CRAWL = True` the notebook would start the whole crawl again (about four
+hours).
+
+Two things to know when the notebook is compared with the report:
+
+- **Figures.** The report's figures are drawn by `report/report_figures.py` at the size they
+  have on the page. Figures 1, 2 and 4 show the same numbers as the notebook's figures
+  (`census_out/fig1…fig4.png`). Figure 3 is grouped differently. The report groups the tested
+  domains by where the name comes from: in the Common Crawl list, or found only through links.
+  The notebook groups them by the step of the crawl that tested them first. During the trial
+  run, 3,343 names of the Common Crawl list were reached through links before the main pass got
+  to them, so the notebook shows 277,700 tested `.gr` names from Common Crawl and the report
+  280,982.
+- **Requests.** The notebook's line "requests made in total 837,866" adds up the last log row
+  of every domain. With the first tries of the 13,663 retried domains the log holds 874,675
+  requests.
 
 ## What the crawler does
 
@@ -147,7 +186,7 @@ second chance. `recheck()` visits the whole list once more, for use close to the
 | `outlinks.tsv.gz` | Which other domains each Greek homepage links to. Not in the repository. |
 | `candidates.tsv` | The candidate names from Common Crawl and their source. |
 | `sample_domains.txt`, `sample_check.csv`, `sample_homepages.jsonl`, `score.csv` | The sample: the n domains, both judgements, both texts, the numbers. |
-| `fig1…fig4.png` | Figures for the report. |
+| `fig1…fig4.png` | The figures the notebook draws. The report uses the versions in `report/` (see *Checking our numbers*). |
 
 A domain that got a second chance has two rows in the log, and the last one counts.
 
@@ -173,6 +212,10 @@ header only), which is the one thing about the verification we cannot know.
   there are (8,186 in this crawl), so both numbers can be given.
 - **Parked domains.** A registrar's "this domain is registered" page in Greek is a Greek
   homepage by the rule, so those domains are in.
+- **What kind of pages.** The rule looks at the language of the homepage, nothing else. In our
+  sample of 1,000 domains, 53 homepages are online-casino adverts and 15 are short for-sale or
+  under-construction notices (`python report/report_numbers.py --examples` lists them). They
+  pass the rule, so they are in the list.
 - **Not followed:** `<meta http-equiv="refresh">` and JavaScript redirects. A plain script
   does not follow them either; such a page usually has no words and ends up as `blank`.
 - **Size limit.** A page larger than 3 MB is judged on its first 3 MB.
