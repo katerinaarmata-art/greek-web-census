@@ -107,7 +107,7 @@ takes a few minutes. k will not be exactly 990 then, because sites go down, come
 change. With `RUN_CRAWL = True` the notebook would start the whole crawl again (about four
 hours).
 
-Two things to know when the notebook is compared with the report:
+Four things to know when the notebook is compared with the report:
 
 - **Figures.** The report's figures are drawn by `report/report_figures.py` at the size they
   have on the page. Figures 1, 2 and 4 show the same numbers as the notebook's figures
@@ -120,6 +120,13 @@ Two things to know when the notebook is compared with the report:
 - **Requests.** The notebook's line "requests made in total 837,866" adds up the last log row
   of every domain. With the first tries of the 13,663 retried domains the log holds 874,675
   requests.
+- **Figure 4.** The notebook's caption says that 7 sampled domains "did not return a page" on
+  the second visit. Exactly: 4 did not answer, 1 no longer resolved, 1 had a `robots.txt` that
+  answered with a server error, and 1 returned a page without words (the table under 2.4 in
+  the notebook lists them). The report says "no measurable Greek-word share" for these seven.
+- **Retry step.** While the failed domains get their second try, the notebook prints many
+  lines "note: …% of the last sites did not answer". That warning is meant for the main pass.
+  In the retry step every domain is one that failed before, so most of them fail again.
 
 ## What the crawler does
 
