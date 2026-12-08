@@ -66,7 +66,8 @@ def load():
     groups = collections.defaultdict(collections.Counter)
     for domain, r in last.items():
         groups[group(domain)][r["status"]] += 1
-    F["groups"] = {g: {"tested": sum(c.values()), "greek": c["greek"], "no_dns": c["no_dns"]} for g, c in groups.items()}
+    F["groups"] = {g: {"tested": sum(c.values()), "greek": c["greek"], "not_greek": c["not_greek"], "no_dns": c["no_dns"]}
+                   for g, c in groups.items()}
 
     with open(os.path.join(OUT, "greek_domains.txt"), encoding="utf-8") as f:
         domains = [line.strip() for line in f if line.strip()]
@@ -150,6 +151,9 @@ def main():
         format(F["candidates"], ","), format(g["links_gr"]["tested"] + g["links_other"]["tested"], ",")))
     for name in ("cc_gr", "cc_cy", "cc_greek_script", "links_gr", "links_other"):
         print("    %-16s tested %8s   Greek %8s  (%s)" % (name, format(g[name]["tested"], ","), format(g[name]["greek"], ","), pct(g[name]["greek"], g[name]["tested"])))
+    for name, label in (("cc_gr", ".gr"), ("cc_cy", ".cy")):
+        words = g[name]["greek"] + g[name]["not_greek"]
+        print("  %s names from Common Crawl: %s homepages with words, %s of them not Greek" % (label, format(words, ","), pct(g[name]["not_greek"], words)))
     cc_no_dns = sum(g[x]["no_dns"] for x in ("cc_gr", "cc_cy", "cc_greek_script"))
     print("  Common Crawl names that do not resolve: %s (%s)" % (format(cc_no_dns, ","), pct(cc_no_dns, F["candidates"])))
     print("  retried at the end: %s domains, %s of them Greek on the second try" % (format(F["retried"], ","), F["retried_now_greek"]))

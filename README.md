@@ -57,6 +57,12 @@ domains that pass today and would very probably pass again. We therefore accept 
 Section 1 accepts, share ≥ 0.5 and at least one word, and put the effort into making sure
 that the crawler sees the same page that a plain verification script will see.
 
+**Our first crawler.** Before this one we built a crawler that starts from 5,461 seeds (the
+`.gr` and `.cy` names of the Tranco, Majestic and Umbrella top lists, plus links from the
+Greek Wikipedia) and follows links for five waves. It found 6,716 sites and has its own
+repository: https://github.com/stamatikibastianou/greek-domains-crawler. The User-Agent of
+this crawl still gives that address as its contact.
+
 ## How to run
 
 1. `pip install -r requirements.txt`
@@ -107,7 +113,16 @@ takes a few minutes. k will not be exactly 990 then, because sites go down, come
 change. With `RUN_CRAWL = True` the notebook would start the whole crawl again (about four
 hours).
 
-Four things to know when the notebook is compared with the report:
+The sample can also be drawn again without the notebook:
+
+    import random
+    with open("census_out/greek_domains.txt", encoding="utf-8") as f:
+        domains = sorted({line.strip() for line in f if line.strip()})
+    random.seed(2026)
+    sample = random.sample(domains, 1000)   # the 1,000 domains of census_out/sample_domains.txt, in the same order
+
+Four things to know when the notebook is compared with the report (the last cell of the
+notebook says the same):
 
 - **Figures.** The report's figures are drawn by `report/report_figures.py` at the size they
   have on the page. Figures 1, 2 and 4 show the same numbers as the notebook's figures
