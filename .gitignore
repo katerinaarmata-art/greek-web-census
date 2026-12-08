@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+tests/certs/
+census_results.zip
+# too large for GitHub; the repository gets the list, the sample and crawl_log.csv.gz
+census_out/homepages.jsonl.gz
+census_out/outlinks.tsv.gz
+census_out/crawl_log.csv
+census_out/*.old

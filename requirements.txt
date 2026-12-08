@@ -1,0 +1,7 @@
+requests
+tldextract
+beautifulsoup4
+numpy
+pandas
+matplotlib
+pytest
